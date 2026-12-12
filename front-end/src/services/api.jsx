@@ -2,8 +2,9 @@ import axios from 'axios';
 import { attachSessionInterceptors } from './sessionInterceptors.js';
 import { attachRequestTracker } from './requestTracker.js';
 import { solicitarAutorizacao, limparCacheAutorizacao } from './managerApproval.js';
+import { isDemoMode, demoAdapter } from './demoMode.js';
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'https://restaurante-pdv-back.onrender.com/api', withCredentials: true, timeout: 30000 });
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'https://restaurante-pdv-back.onrender.com/api', withCredentials: true, timeout: 30000, ...(isDemoMode ? { adapter: demoAdapter } : {}) });
 attachRequestTracker(api);
 attachSessionInterceptors(api);
 api.interceptors.response.use(undefined, err => {
