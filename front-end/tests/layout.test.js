@@ -12,9 +12,9 @@ const { code } = await transformWithOxc(source, 'Layout.jsx', { jsx: { runtime: 
 const authContext = React.createContext({ user: { id: 'test', role: 'admin' }, logout() {} });
 const themeContext = React.createContext({ isDark: false, toggleTheme() {} });
 const branding = { name: 'Sabor de Abraço', tagline: 'Sistema de atendimento', logoUrl: '/logo.svg' };
-const Layout = new Function('React', 'Outlet', 'Link', 'useNavigate', 'useLocation', 'useContext', 'useState', 'useEffect', 'useCallback', 'AuthContext', 'ThemeContext', 'APP_GIT_HASH', 'StatusConexao', 'NovidadesModal', 'branding', `${code}; return Layout;`)(
+const Layout = new Function('React', 'Outlet', 'Link', 'useNavigate', 'useLocation', 'useContext', 'useState', 'useEffect', 'useCallback', 'AuthContext', 'ThemeContext', 'APP_GIT_HASH', 'StatusConexao', 'NovidadesModal', 'branding', 'isDemoMode', `${code}; return Layout;`)(
   React, Outlet, Link, useNavigate, useLocation, React.useContext, React.useState, React.useEffect, React.useCallback,
-  authContext, themeContext, 'test', () => null, () => null, branding,
+  authContext, themeContext, 'test', () => null, () => null, branding, false,
 );
 
 test('authenticated layout renders the nested route instead of a blank page', () => {

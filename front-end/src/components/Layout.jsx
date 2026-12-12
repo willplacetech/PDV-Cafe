@@ -7,6 +7,7 @@ import api from '../services/api.jsx';
 import { APP_GIT_HASH } from '../services/appVersion.js';
 import NovidadesModal from './NovidadesModal.jsx';
 import { branding } from '../config/branding.js';
+import { isDemoMode } from '../services/demoMode.js';
 
 const gruposMenu = [
   {
@@ -148,7 +149,14 @@ export default function Layout({ children }) {
     return () => { ativo = false; window.clearInterval(polling); };
   }, [user?.tenantId]);
 
-  const sair = () => { logout(); navigate('/login'); };
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = overflowAnterior; };
+  }, [mobileMenuOpen]);
+
+  const sair = () => { logout(); navigate(isDemoMode ? '/dashboard' : '/login'); };
 
   const toggleGrupo = (chave) => {
     setGruposAbertos((prev) => {
@@ -252,18 +260,19 @@ export default function Layout({ children }) {
           <span style={{ fontSize: 22, lineHeight: 1 }}>{iconePagina}</span>
           <h1 style={{ fontSize: 17, fontWeight: 700, margin: 0, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tituloPagina}</h1>
         </div>
-        <div style={{ display: 'flex', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border-color)', height: 38, flexShrink: 0 }}>
+        <div className="header-mobile-actions" style={{ display: 'flex', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border-color)', height: 38, flexShrink: 0 }}>
           <button onClick={toggleTheme} style={{ background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRight: '1px solid var(--border-color)', padding: '0 10px', fontWeight: 700, fontSize: 16, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 }} title={isDark ? 'Modo claro' : 'Modo escuro'}>
             {isDark ? '☀️' : '🌙'}
           </button>
           <div style={{ background: 'var(--success-bg)', color: 'var(--success-text)', display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px', fontWeight: 700, fontSize: 13 }}>
             <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'rgba(255,255,255,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, flexShrink: 0 }}>{user?.username?.[0]?.toUpperCase()}</div>
-            <span style={{ maxWidth: 70, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.username}</span>
+            <span className="header-mobile-username" style={{ maxWidth: 70, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.username}</span>
           </div>
           <button onClick={() => setShowConfirm(true)} style={{ background: 'var(--error-bg)', color: 'var(--error-text)', border: 'none', borderLeft: '1px solid rgba(255,255,255,.2)', padding: '0 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>Sair</button>
         </div>
         <StatusConexao compacto />
       </header>
+      {isDemoMode && <div className="demo-badge" role="status">Demonstração ativa · dados salvos nesta aba</div>}
       <div className="connection-status-desktop"><StatusConexao compacto /></div>
 
       <aside id="sidebar-desktop">
@@ -334,7 +343,7 @@ export default function Layout({ children }) {
         </div>
       )}
 
-      <footer style={{ padding: '8px 16px', fontSize: 11, color: 'var(--text-tertiary)', textAlign: 'center' }}>
+      <footer style={{ padding: '8px 16px', fontSize: 11, color: 'var(--text-tertiary)', textAlign: 'center', marginLeft: 260 }}>
         <span>{branding.name} · v{APP_GIT_HASH}</span>
       </footer>
 
@@ -343,6 +352,8 @@ export default function Layout({ children }) {
         #header-mobile { display: none; }
         #main-content { margin-left: 260px; min-height: 100vh; padding: 24px; }
         .connection-status-desktop { position: fixed; top: 12px; right: 16px; z-index: 50; }
+        .demo-badge { position: fixed; top: 12px; right: 16px; z-index: 55; background: var(--success-bg); color: var(--success-text); border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; max-width: calc(100vw - 32px); }
+        #main-content { overflow-x: hidden; }
         .nav-group-header { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 0; background: transparent; color: var(--text-secondary); font: 700 11px var(--font-body); letter-spacing: 0.04em; cursor: pointer; border-radius: 8px; }
         .nav-group-header:hover { background: var(--bg-tertiary); color: var(--text-primary); }
         .nav-group-content { display: grid; gap: 2px; padding: 0 0 8px 8px; }
@@ -352,15 +363,19 @@ export default function Layout({ children }) {
         .nav-link-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--error-bg); color: var(--error-text); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
         .btn-logout { width: 100%; padding: 10px; border: 0; border-radius: 10px; background: var(--error-bg); color: var(--error-text); font-weight: 700; cursor: pointer; }
         .hamburger { background: transparent; border: 0; font-size: 22px; cursor: pointer; color: var(--text-primary); }
-        .mobile-menu-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; }
-        .mobile-menu-panel { width: min(320px, 88vw); height: 100%; background: var(--bg-secondary); padding: 16px; display: flex; flex-direction: column; overflow: auto; }
+        .mobile-menu-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80; }
+        .mobile-menu-panel { width: min(320px, 88vw); height: 100dvh; background: var(--bg-secondary); padding: 16px; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }
         .mobile-menu-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
         .mobile-menu-close { border: 0; background: var(--bg-tertiary); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; }
         @media (max-width: 900px) {
           #sidebar-desktop { display: none; }
           #header-mobile { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 30; }
-          #main-content { margin-left: 0; padding: 16px; }
+          #main-content { margin-left: 0; padding: 16px; max-width: 100vw; box-sizing: border-box; }
           .connection-status-desktop { display: none; }
+          .demo-badge { position: static; margin: 10px 14px 0; text-align: center; }
+          #header-mobile { flex-wrap: nowrap; overflow: hidden; }
+          .header-mobile-username { display: none; }
+          footer { margin-left: 0 !important; }
         }
       `}</style>
     </div>
